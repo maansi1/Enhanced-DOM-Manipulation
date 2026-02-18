@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced DOM Manipulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            transition: background 1s ease;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4);
+            background-size: 400% 400%;
+            animation: gradientBG 10s infinite alternate;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        h1 {
+            color: darkblue;
+        }
+        button, input {
+            font-size: 18px;
+            padding: 10px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        .draggable {
+            width: 200px;
+            padding: 15px;
+            margin: 10px auto;
+            background-color: lightgray;
+            cursor: grab;
+        }
+        #progress-container {
+            width: 80%;
+            background-color: #ddd;
+            margin: auto;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 30px;
+            background-color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Enhanced DOM Manipulation</h1>
+
+    <!-- Background Controls -->
+    <button onclick="toggleBackgroundImage()">🖼️ Toggle Background</button>
+    <button onclick="switchToNightMode()">🌙 Night Mode</button>
+    <button onclick="switchToDayMode()">☀️ Day Mode</button>
+
+    <!-- Text-to-Speech -->
+    <input type="text" id="textToSpeak" placeholder="Enter text">
+    <button onclick="speakText()">🔊 Speak</button>
+
+    <!-- Speech Recognition -->
+    <button onclick="startListening()">🎤 Start Listening</button>
+    <p id="speechResult">Spoken text will appear here</p>
+
+    <!-- Progress Bar -->
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+    <button onclick="fillProgress()">⏳ Fill Progress</button>
+
+    <!-- Drag and Drop -->
+    <div id="dragContainer">
+        <p class="draggable" draggable="true" ondragstart="drag(event)" id="drag1">Drag Me 1</p>
+        <p class="draggable" draggable="true" ondragstart="drag(event)" id="drag2">Drag Me 2</p>
+        <div id="dropZone" ondrop="drop(event)" ondragover="allowDrop(event)" style="border: 2px dashed black; padding: 20px; margin: 20px;">Drop Here</div>
+    </div>
+
+    <!-- Random Quotes -->
+    <p id="quoteDisplay">Click below for a quote!</p>
+    <button onclick="generateQuote()">💡 New Quote</button>
+
+    <!-- Auto-Save Input -->
+    <input type="text" id="savedInput" placeholder="Type something">
+    <button onclick="saveInput()">💾 Save</button>
+    <p id="savedText"></p>
+
+    <script>
+        // Background Image Toggle
+        let bgImageOn = false;
+        function toggleBackgroundImage() {
+            document.body.style.background = bgImageOn 
+                ? "linear-gradient(45deg, #ff9a9e, #fad0c4, #fad0c4)" 
+                : "url('https://source.unsplash.com/random/1920x1080?nature')";
+            document.body.style.backgroundSize = "cover";
+            bgImageOn = !bgImageOn;
+        }
+
+        // Night Mode
+        function switchToNightMode() {
+            document.body.style.background = "black";
+            document.body.style.color = "white";
+        }
+
+        // Day Mode
+        function switchToDayMode() {
+            document.body.style.background = "white";
+            document.body.style.color = "black";
+        }
+
+        // Text-to-Speech
+        function speakText() {
+            let text = document.getElementById("textToSpeak").value;
+            let speech = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(speech);
+        }
+
+        // Speech Recognition
+        function startListening() {
+            let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.onresult = (event) => {
+                document.getElementById("speechResult").textContent = event.results[0][0].transcript;
+            };
+            recognition.start();
+        }
+
+        // Progress Bar
+        function fillProgress() {
+            let bar = document.getElementById("progress-bar");
+            let width = 0;
+            let interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 10;
+                    bar.style.width = width + "%";
+                }
+            }, 300);
+        }
+
+        // Drag and Drop
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+        function drag(event) {
+            event.dataTransfer.setData("text", event.target.id);
+        }
+        function drop(event) {
+            event.preventDefault();
+            let data = event.dataTransfer.getData("text");
+            event.target.appendChild(document.getElementById(data));
+        }
+
+        // Random Quotes
+        function generateQuote() {
+            let quotes = [
+                "The only way to do great work is to love what you do. – Steve Jobs",
+                "Success is not final, failure is not fatal. – Winston Churchill",
+                "Believe you can and you're halfway there. – Theodore Roosevelt",
+                "Do what you can, with what you have, where you are. – Theodore Roosevelt"
+            ];
+            document.getElementById("quoteDisplay").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        // Auto-Save Input
+        function saveInput() {
+            let userInput = document.getElementById("savedInput").value;
+            localStorage.setItem("userText", userInput);
+            document.getElementById("savedText").textContent = "Saved: " + userInput;
+        }
+
+        // Load saved input on page load
+        window.onload = function() {
+            let saved = localStorage.getItem("userText");
+            if (saved) {
+                document.getElementById("savedText").textContent = "Saved: " + saved;
+            }
+        }
+    </script>
+
+</body>
+</html>
